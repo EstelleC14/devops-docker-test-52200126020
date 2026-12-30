@@ -1,0 +1,150 @@
+﻿docker compose logs
+docker compose down
+docker compose up -d
+docker compose down
+docker compose up -d
+docker compose down
+docker images
+cd .\Bureau\
+cd .\SCAIME\
+cd ..
+cd .\INSA\
+cd .\Etranger\
+cd .\UNIKL\
+cd .\COURS\
+cd '.\Devops Essentials\'
+ls
+2cd .\Assignement
+cd .\Assignement
+ls
+cd .\kopitiam-finish-v2\
+ls
+cd .\kopitiam-finish\
+ls
+docker --version
+docker compose version
+Expand-Archive "$HOME\Downloads\DevOps_Test.zip" -DestinationPath "$HOME\DevOps_Test"
+cd "$HOME\DevOps_Test"
+function prompt { "[52200126020] PS $($PWD.Path)> " }
+ls
+q
+
+$env:BUILDX_NO_DEFAULT_ATTESTATIONS = "1"
+function prompt { "[52200126020] PS $($PWD.Path)> " }
+$env:BUILDX_NO_DEFAULT_ATTESTATIONS = "1"
+$env:MQTT_USER = "stall"
+$env:MQTT_PASS = -join ((48..57) + (65..90) + (97..122) | Get-Random -Count 20 | ForEach-Object { [char]$_ })
+"DOCKERHUB_USER=estellec14", "STALL_NAME=Warung Selera Jalanan 52200126020", "MQTT_USER=stall", "MQTT_PASS=$env:MQTT_PASS" | Set-Content -Encoding ascii .env
+docker build -t stall-web:1.0.0 web
+cd "$HOME\Bureau\INSA\Etranger\UNIKL\COURS\Devops Essentials\Practical Test\DevOps_Test"
+function prompt { "[52200126020] PS $($PWD.Path)> " }
+$env:BUILDX_NO_DEFAULT_ATTESTATIONS = "1"
+$env:MQTT_USER = "stall"
+$env:MQTT_PASS = -join ((48..57) + (65..90) + (97..122) | Get-Random -Count 20 | ForEach-Object { [char]$_ })
+"DOCKERHUB_USER=estellec14", "STALL_NAME=Warung Selera Jalanan 52200126020", "MQTT_USER=stall", "MQTT_PASS=$env:MQTT_PASS" | Set-Content -Encoding ascii .env
+docker build -t stall-web:1.0.0 web
+docker history stall-web:1.0.0
+docker run -d --name stall-web -p 8080:8080 -e "STALL_NAME=Warung Selera Jalanan 52200126020" stall-web:1.0.0
+Start-Sleep 15
+docker ps
+Start-Process http://localhost:8080
+(Get-Content web\menu.json) -replace '"price": 7.00', '"price": 7.20' | Set-Content -Encoding ascii web\menu.json
+docker build -t stall-web:1.0.0 web
+docker images stall-web
+docker logout
+docker tag stall-web:1.0.0 estellec14/stall-web:1.0.0
+docker push estellec14/stall-web:1.0.0
+(Get-Content web\static\style.css) -replace '#b3261e', '#1b4f72' | Set-Content -Encoding ascii web\static\style.css
+docker build -t estellec14/stall-web:1.1.0 -t estellec14/stall-web:latest web
+docker push estellec14/stall-web:1.1.0
+docker push estellec14/stall-web:latest
+docker rm -f stall-web
+docker rmi stall-web:1.0.0 estellec14/stall-web:1.0.0 estellec14/stall-web:1.1.0 estellec14/stall-web:latest
+docker run -d --name stall-web -p 8080:8080 -e "STALL_NAME=Warung Selera Jalanan 52200126020" estellec14/stall-web:1.1.0
+Start-Process http://localhost:8080
+docker inspect --format '{{index .RepoDigests 0}}' estellec14/stall-web:1.1.0
+docker network create stall-net
+docker run --rm -e MQTT_USER -e MQTT_PASS -v "${PWD}/mosquitto:/mosquitto/config" eclipse-mosquitto:2 sh -c 'mosquitto_passwd -b -c /mosquitto/config/passwd $MQTT_USER $MQTT_PASS && chmod 644 /mosquitto/config/passwd'
+docker run -d --name broker --network stall-net -p 1883:1883 -e MQTT_USER -e MQTT_PASS -v "${PWD}/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro" -v "${PWD}/mosquitto/passwd:/mosquitto/config/passwd:ro" -v mosquitto-data:/mosquitto/data eclipse-mosquitto:2
+Start-Sleep 3
+docker ps
+docker logs broker
+cd "$HOME\Bureau\INSA\Etranger\UNIKL\COURS\Devops Essentials\Practical Test\DevOps_Test"
+function prompt { "[52200126020] PS $($PWD.Path)> " }
+$env:BUILDX_NO_DEFAULT_ATTESTATIONS = "1"
+$env:MQTT_USER = "stall"
+$env:MQTT_PASS = (Select-String "^MQTT_PASS=(.*)" .env).Matches[0].Groups[1].Value
+docker start broker stall-web
+docker ps
+docker exec broker sh -c 'mosquitto_sub -u $MQTT_USER -P $MQTT_PASS -t stall/# -v -C 1 & sleep 1; mosquitto_pub -u $MQTT_USER -P $MQTT_PASS -t stall/test -m hello; wait'
+docker exec broker mosquitto_sub -t 'stall/#' -v
+docker build -t estellec14/stall-fridge-sim:1.0.0 fridge-sim
+docker push estellec14/stall-fridge-sim:1.0.0
+docker run -d --name fridge-sim --network stall-net -e MQTT_HOST=broker -e MQTT_USER -e MQTT_PASS estellec14/stall-fridge-sim:1.0.0
+docker exec broker sh -c 'mosquitto_sub -u $MQTT_USER -P $MQTT_PASS -t stall/# -v -C 4'
+docker rm -f fridge-sim
+docker run -d --name fridge-sim --network stall-net -e MQTT_HOST=broker -e MQTT_USER -e MQTT_PASS -e BASE_TEMP_C=8 estellec14/stall-fridge-sim:1.0.0
+docker exec broker sh -c 'mosquitto_sub -u $MQTT_USER -P $MQTT_PASS -t stall/fridge/fridge-01/alert -v -C 1'
+docker run -d --name fridge-cloud -e MQTT_HOST=test.mosquitto.org -e TOPIC_PREFIX=stall-52200126020 estellec14/stall-fridge-sim:1.0.0
+docker run --rm eclipse-mosquitto:2 mosquitto_sub -h test.mosquitto.org -t 'stall-52200126020/#' -v -C 4
+docker logs fridge-cloud
+docker rm -f fridge-cloud
+docker run -d --name fridge-cloud -e MQTT_HOST=broker.hivemq.com -e TOPIC_PREFIX=stall-52200126020
+docker run -d --name fridge-cloud -e MQTT_HOST=broker.hivemq.com -e TOPIC_PREFIX=stall-52200126020 estellec14/stall-fridge-sim:1.0.0
+docker run --rm eclipse-mosquitto:2 mosquitto_sub -h broker.hivemq.com -t 'stall-52200126020/#' -v -C 4
+docker build -t estellec14/stall-delivery-sim:1.0.0 delivery-sim
+docker push estellec14/stall-delivery-sim:1.0.0
+docker rm -f stall-web broker fridge-sim fridge-cloud
+docker network rm stall-net
+docker compose config --quiet; if ($?) { "docker compose config: OK" }
+docker compose up -d
+Start-Sleep 15
+docker compose ps
+cd "$HOME\Bureau\INSA\Etranger\UNIKL\COURS\Devops Essentials\Practical Test\DevOps_Test"
+function prompt { "[52200126020] PS $($PWD.Path)> " }
+docker compose exec broker sh -c 'mosquitto_sub -u $MQTT_USER -P $MQTT_PASS -t stall/orders/# -v'
+docker compose down
+docker compose up -d
+Start-Process http://localhost:8080/delivery
+docker compose logs --tail 20 web fridge-sim
+docker compose down
+cd broken
+Copy-Item ..\.env .env
+docker compose up -d
+(Get-Content docker-compose.yml) -replace '1883:8080', '8080:8080' | Set-Content -Encoding ascii docker-compose.yml
+docker compose up -d
+Start-Sleep 10
+docker compose logs --tail 5 web
+docker compose exec web printenv MQTT_HOST MQTT_HOSTNAME
+(Get-Content docker-compose.yml) -replace 'MQTT_HOSTNAME', 'MQTT_HOST' | Set-Content -Encoding ascii docker-compose.yml
+docker compose up -d
+Start-Sleep 8
+docker compose logs --tail 5 fridge-sim
+docker network inspect stall-broken_stall-net --format '{{range .Containers}}{{.Name}} {{end}}'
+docker network inspect stall-broken_iot-net --format '{{range .Containers}}{{.Name}} {{end}}'
+(Get-Content docker-compose.yml) -replace '- iot-net', '- stall-net' | Set-Content -Encoding ascii docker-compose.yml
+docker compose up -d
+Start-Process http://localhost:8080
+docker compose down
+docker compose up -d
+Start-Sleep 5
+docker inspect stall-broken-web-1 --format '{{range .Mounts}}{{.Destination}} {{end}}'
+Start-Process http://localhost:8080/delivery
+(Get-Content docker-compose.yml) -replace 'orders-data:/date', 'orders-data:/data' | Set-Content -Encoding ascii docker-compose.yml
+docker compose up -d
+Start-Process http://localhost:8080
+docker compose down
+docker compose up -d
+Start-Sleep 15
+docker compose ps
+Start-Process http://localhost:8080/delivery
+docker compose down -v
+cd ..
+docker compose up -d
+docker run --rm --name tunnel cloudflare/cloudflared:latest tunnel --url http://host.docker.internal:8080
+docker inspect stall-broker-1 --format '{{range .Mounts}}{{.Type}} {{.Name}} {{.Destination}} RW={{.RW}}{{println}}{{end}}'
+cd "$HOME\Bureau\INSA\Etranger\UNIKL\COURS\Devops Essentials\Practical Test\DevOps_Test"
+$env:MQTT_PASS = (Select-String "^MQTT_PASS=(.*)" .env).Matches[0].Groups[1].Value
+Copy-Item "$HOME\Downloads\evidence.pdf" . -Force
+"https://hub.docker.com/r/estellec14/stall-web", "https://hub.docker.com/r/estellec14/stall-fridge-sim", "https://hub.docker.com/r/estellec14/stall-delivery-sim", "https://sites.google.com/view/warungselerajalanan-5220012602/home", "Last checked: $(Get-Date -Format 'yyyy-MM-dd HH:mm')" | Set-Content -Encoding ascii links.txt
+Get-Content (Get-PSReadLineOption).HistorySavePath -Tail 150 | Set-Content -Encoding utf8 commands.log
